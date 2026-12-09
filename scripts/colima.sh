@@ -97,7 +97,11 @@ check_secrets() {
 ensure_docker_context() {
     log "Ensuring Docker context and socket..."
     docker context use colima >/dev/null 2>&1 || docker context use default
-    sudo ln -sf "$COLIMA_HOME/default/docker.sock" /var/run/docker.sock
+    # The link outlives the VM, so sudo, which needs a terminal for its
+    # password, runs only when the link is missing or points elsewhere. A
+    # script that runs `up` without a terminal then still gets Docker.
+    [ "$(readlink /var/run/docker.sock)" = "$COLIMA_HOME/default/docker.sock" ] ||
+        sudo ln -sf "$COLIMA_HOME/default/docker.sock" /var/run/docker.sock
 }
 
 check_docker_credentials() {
