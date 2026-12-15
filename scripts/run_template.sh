@@ -43,8 +43,7 @@ BUILDROOT_DIR=/root/buildroot
 EXTERNAL_TREES_DIR=/buildroot_externals
 
 # Subfolder name used to isolate this target's outputs on the host.
-# Results will be written to: ./images/<OUTPUT_NAME>/, ./target/<OUTPUT_NAME>/,
-# and ./graphs/<OUTPUT_NAME>/
+# Results will be written to: ./images/<OUTPUT_NAME>/ and ./graphs/<OUTPUT_NAME>/
 OUTPUT_NAME=my_project/my_target   # e.g. "pi_swupdate/cm4" or "kivy/rpi2"
 
 # Path to your external tree inside the container.
@@ -68,7 +67,8 @@ OUTPUT_DIR=/workspace/outputs/${OUTPUT_NAME}
 
 # At least on macOS, exposing the full OUTPUT_DIR to the host negatively
 # impacts build speed and causes frequent errors building libraries.
-# Only images, target and graphs are bind-mounted to the host.
+# Only images and graphs are bind-mounted to the host. target is not: why is
+# in the Usage section of README.md.
 DOCKER_RUN="docker run
     --rm
     $TTY_FLAGS
@@ -82,7 +82,6 @@ DOCKER_RUN="docker run
     -v $(pwd)/buildroot:$BUILDROOT_DIR:ro
     -v $(pwd)/externals:$EXTERNAL_TREES_DIR
     -v $(pwd)/images/${OUTPUT_NAME}:$OUTPUT_DIR/images
-    -v $(pwd)/target/${OUTPUT_NAME}:$OUTPUT_DIR/target
     -v $(pwd)/graphs/${OUTPUT_NAME}:$OUTPUT_DIR/graphs
     $BUILDROOT_IMAGE"
 

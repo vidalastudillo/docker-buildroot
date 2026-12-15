@@ -25,7 +25,7 @@ docker-buildroot/              ← this repo (shared infrastructure)
     my_project/                ← a BR2_EXTERNAL repo (cloned here)
       run_my_target.sh         ← calls docker from the root of this repo
     another_project/           ← another BR2_EXTERNAL repo
-  images/  target/  graphs/   ← build outputs, organized by project/target
+  images/  graphs/           ← build outputs, organized by project/target
 ```
 
 The Docker named volume `buildroot_workspace` lives inside the Colima VM disk,
@@ -100,8 +100,18 @@ the root of this repo:
 ./externals/my_project/run_my_target.sh make all
 ```
 
-Build outputs (`images/`, `target/`, `graphs/`) are bind-mounted to the host
-under the corresponding subdirectory.
+Build outputs (`images/`, `graphs/`) are bind-mounted to the host under the
+corresponding subdirectory.
+
+The unpacked root filesystem (`target/`) is not bind-mounted. It stays in the
+`buildroot_workspace` volume, at `/workspace/outputs/<OUTPUT_NAME>/target`
+inside the container. Buildroot builds the image from `target/`, so a wrong
+permission there reaches the device. In a folder shared from macOS through
+VirtioFS, a file's permissions can change without an error: GNU `sed -i`, which
+Buildroot runs on files in `target/` (its `$(SED)` is `sed -i -e`), leaves the
+file it edits at mode 0600, and a script or program loses its execute bit. On
+the VM disk the permissions are kept. To look into `target/`, open a shell in
+the container, as below.
 
 For an interactive shell inside the container:
 

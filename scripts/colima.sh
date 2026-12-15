@@ -193,14 +193,14 @@ do_setup() {
     # --mount-type: volume driver for the mount (virtiofs)
     # --mount: host directories exposed inside the VM (path:writable)
     #   PROJECT_ROOT is mounted so run scripts can bind-mount buildroot/,
-    #   externals/, and output directories (images/, target/, graphs/).
+    #   externals/, and output directories (images/, graphs/).
     #   SECRETS_MOUNT and REGISTRY_MOUNT are mounted read-only: the run scripts
     #   bind-mount them at /run/secrets/in and /run/secrets/in_registry.
-    # --mount-inotify=false: Colima relays a host file write by running
-    #   chmod <mode read on the host> in the VM; when that lands after the
-    #   build's own chmod, the file reverts to its creation mode (issue #93 of
-    #   vidalastudillo/buildroot_external-in). Passed on every start because
-    #   colima.yaml otherwise keeps the last value.
+    # --mount-inotify=false: with it on, Colima relays a host file write by
+    #   running chmod <mode read on the host> in the VM; when that lands after
+    #   a chmod made in the container, the file reverts to its earlier mode.
+    #   Passed on every start because colima.yaml otherwise keeps the last
+    #   value.
     colima start \
         --cpus $CPU_CORES \
         --memory $MEMORY_GB \
